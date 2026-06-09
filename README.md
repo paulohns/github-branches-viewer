@@ -22,8 +22,10 @@ export GITHUB_TOKEN=seu_token_aqui
 python app.py
 ```
 
-4. Acesse `http://localhost:5000` e informe `owner` e `repo`, ou passe como query string, por exemplo:
+4. Acesse `http://localhost:5000` e informe a URL completa do repositório GitHub, ou passe como query string, por exemplo:
 
-`http://localhost:5000/?owner=octocat&repo=Hello-World`
+`http://localhost:5000/?repo_url=https://github.com/octocat/Hello-World`
+
+Você também pode definir a URL do repositório em `GITHUB_REPO_URL`.
 
 Observação sobre o filtro: a aplicação retorna branches que começam com `feature/` ou `bugfix/`, ou que não sejam exatamente `master`, `main`, `desenvolvimento` ou `homologacao`.

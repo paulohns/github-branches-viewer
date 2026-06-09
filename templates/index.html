@@ -3,47 +3,270 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Branches do Repositorio</title>
+    <title>Branch Explorer</title>
     <style>
-      body { font-family: Arial, sans-serif; padding: 1rem; }
-      .error { color: red; }
-      ul { list-style: none; padding-left: 0; }
-      li { padding: 0.25rem 0; }
+      :root {
+        color-scheme: light;
+        font-family: Inter, 'Segoe UI', Ubuntu, sans-serif;
+        background: #f6f8fb;
+        color: #111827;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      .page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 28px 20px 40px;
+      }
+
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 2.6vw, 3rem);
+      }
+
+      .subtitle {
+        margin: 12px 0 0;
+        color: #4b5563;
+        max-width: 720px;
+      }
+
+      .card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.06);
+        padding: 24px;
+        margin-top: 24px;
+      }
+
+      .form-row {
+        display: grid;
+        gap: 14px;
+      }
+
+      .form-row .row {
+        display: grid;
+        gap: 14px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      label {
+        font-weight: 600;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        border: 1px solid #d1d5db;
+        border-radius: 14px;
+        padding: 14px 16px;
+        font-size: 1rem;
+        background: #f9fafb;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #374151;
+        font-weight: 500;
+      }
+
+      .checkbox-label input {
+        width: 16px;
+        height: 16px;
+      }
+
+      button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 20px;
+        background: #2563eb;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s ease, background 0.2s ease;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+      }
+
+      .alert {
+        border-radius: 14px;
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+        padding: 16px 18px;
+        margin-bottom: 22px;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        padding: 8px 12px;
+        font-weight: 600;
+      }
+
+      .branch-list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .branch-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 18px;
+        background: #f8fafc;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+      }
+
+      .branch-name {
+        font-weight: 600;
+        color: #111827;
+        word-break: break-all;
+      }
+
+      .badge {
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .badge.feature { background: #dbeafe; color: #1d4ed8; }
+      .badge.bugfix { background: #fef3c7; color: #b45309; }
+      .badge.other { background: #e5e7eb; color: #374151; }
+
+      .raw-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .hint {
+        margin-top: 24px;
+        color: #6b7280;
+        font-size: 0.95rem;
+      }
+
+      @media (min-width: 720px) {
+        .form-row { grid-template-columns: 1fr auto; }
+      }
     </style>
   </head>
   <body>
-    <h1>Branches</h1>
+    <div class="page">
+      <div class="topbar">
+        <div>
+          <h1>GitHub Branch Explorer</h1>
+          <p class="subtitle">Informe a URL completa do reposit�rio GitHub e veja apenas as branches relevantes.</p>
+        </div>
+      </div>
 
-    <form method="get">
-      <label>Owner: <input name="owner" value="{{ owner or '' }}"></label>
-      <label>Repo: <input name="repo" value="{{ repo or '' }}"></label>
-      <label><input type="checkbox" name="insecure" value="1" {% if insecure %}checked{% endif %}> Ignore SSL verify (debug only)</label>
-      <button type="submit">List</button>
-    </form>
+      <div class="card">
+        <form method="get" class="form-row">
+          <div class="field-group">
+            <label for="repo_url">Repository URL</label>
+            <input id="repo_url" name="repo_url" type="text" placeholder="https://github.com/owner/repo" value="{{ repo_url or '' }}">
+          </div>
 
-    {% if error %}
-      <p class="error">{{ error }}</p>
-    {% endif %}
+          <div class="actions">
+            <label class="checkbox-label">
+              <input type="checkbox" name="insecure" value="1" {% if insecure %}checked{% endif %}>
+              Ignorar verifica��o SSL
+            </label>
+            <button type="submit">Buscar branches</button>
+          </div>
+        </form>
 
-    {% if branches is none %}
-      <p>Fill owner and repo above and click List.</p>
-    {% elif branches|length == 0 %}
-      <p>No branches found after filter.</p>
-      {% if all_branches %}
-        <p>Total branches found before filter: {{ all_branches|length }}</p>
-        <ul>
-          {% for b in all_branches %}
-            <li>{{ b }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    {% else %}
-      <p>Showing {{ branches|length }} branch(es):</p>
-      <ul>
-        {% for b in branches %}
-          <li>{{ b }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
+        {% if error %}
+          <div class="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if branches is not none %}
+          <div class="meta">
+            <span>Repo: {{ repo_url }}</span>
+            <span>Total encontradas: {{ all_branches|length }}</span>
+            <span>Filtradas: {{ branches|length }}</span>
+          </div>
+
+          {% if branches|length == 0 %}
+            <div class="alert">Nenhuma branch passou pelo filtro. Veja abaixo as branches brutas encontradas.</div>
+            <div class="raw-list">
+              {% for b in all_branches %}
+                <div class="branch-item">
+                  <div class="branch-name">{{ b }}</div>
+                  <div class="badge other">Ignorada</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <ul class="branch-list">
+              {% for b in branches %}
+                <li class="branch-item">
+                  <div class="branch-name">{{ b }}</div>
+                  {% if b.startswith('feature/') %}
+                    <span class="badge feature">feature</span>
+                  {% elif b.startswith('bugfix/') %}
+                    <span class="badge bugfix">bugfix</span>
+                  {% else %}
+                    <span class="badge other">outro</span>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        {% else %}
+          <p class="hint">Cole a URL do reposit�rio acima para come�ar. Reposit�rios p�blicos podem ser consultados sem token.</p>
+        {% endif %}
+      </div>
+    </div>
   </body>
 </html>
