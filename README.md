@@ -1,6 +1,6 @@
-# GitHub Branches Viewer
+# Git Branch Viewer
 
-Aplicação Flask simples para listar branches de um repositório GitHub e aplicar um filtro.
+Aplicação Flask simples para listar branches de um repositório Git remoto e aplicar um filtro.
 
 Uso:
 
@@ -10,11 +10,7 @@ Uso:
 pip install -r requirements.txt
 ```
 
-2. Defina (opcional) `GITHUB_TOKEN` para evitar limites de rate limit:
-
-```bash
-export GITHUB_TOKEN=seu_token_aqui
-```
+2. Certifique-se de que o `git` está instalado e disponível no PATH.
 
 3. Execute a aplicação:
 
@@ -22,7 +18,7 @@ export GITHUB_TOKEN=seu_token_aqui
 python app.py
 ```
 
-4. Acesse `http://localhost:5000` e informe a URL completa do repositório GitHub, ou passe como query string, por exemplo:
+4. Acesse `http://localhost:5000` e informe a URL completa do repositório Git, ou passe como query string, por exemplo:
 
 `http://localhost:5000/?repo_url=https://github.com/octocat/Hello-World`
 
