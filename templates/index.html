@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Branches do Repositorio</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 1rem; }
+      .error { color: red; }
+      ul { list-style: none; padding-left: 0; }
+      li { padding: 0.25rem 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Branches</h1>
+
+    <form method="get">
+      <label>Owner: <input name="owner" value="{{ owner or '' }}"></label>
+      <label>Repo: <input name="repo" value="{{ repo or '' }}"></label>
+      <label><input type="checkbox" name="insecure" value="1" {% if insecure %}checked{% endif %}> Ignore SSL verify (debug only)</label>
+      <button type="submit">List</button>
+    </form>
+
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if branches is none %}
+      <p>Fill owner and repo above and click List.</p>
+    {% elif branches|length == 0 %}
+      <p>No branches found after filter.</p>
+      {% if all_branches %}
+        <p>Total branches found before filter: {{ all_branches|length }}</p>
+        <ul>
+          {% for b in all_branches %}
+            <li>{{ b }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% else %}
+      <p>Showing {{ branches|length }} branch(es):</p>
+      <ul>
+        {% for b in branches %}
+          <li>{{ b }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </body>
+</html>
